@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tcm.backend.modules.system.mapper.AdminUserMapper">
+
+    <select id="selectByUsername" resultType="com.tcm.backend.modules.system.entity.AdminUser">
+        SELECT id,
+               username,
+               password_hash,
+               password_salt,
+               display_name,
+               role_code,
+               status,
+               created_at,
+               updated_at
+        FROM sys_admin_user
+        WHERE username = #{username}
+        LIMIT 1
+    </select>
+
+    <select id="selectById" resultType="com.tcm.backend.modules.system.entity.AdminUser">
+        SELECT id,
+               username,
+               password_hash,
+               password_salt,
+               display_name,
+               role_code,
+               status,
+               created_at,
+               updated_at
+        FROM sys_admin_user
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="selectActiveUsers" resultType="com.tcm.backend.modules.system.entity.AdminUser">
+        SELECT id,
+               username,
+               password_hash,
+               password_salt,
+               display_name,
+               role_code,
+               status,
+               created_at,
+               updated_at
+        FROM sys_admin_user
+        WHERE status = 'ACTIVE'
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectRoleCodesByUserId" resultType="string">
+        SELECT DISTINCT sr.role_code
+        FROM sys_admin_user_role saur
+                 INNER JOIN sys_role sr ON saur.role_id = sr.id
+        WHERE saur.user_id = #{userId}
+          AND sr.status = 'ACTIVE'
+        ORDER BY sr.id ASC
+    </select>
+
+    <select id="selectPermissionCodesByUserId" resultType="string">
+        SELECT DISTINCT sp.permission_code
+        FROM sys_admin_user_role saur
+                 INNER JOIN sys_role_permission srp ON saur.role_id = srp.role_id
+                 INNER JOIN sys_permission sp ON srp.permission_id = sp.id
+                 INNER JOIN sys_role sr ON saur.role_id = sr.id
+        WHERE saur.user_id = #{userId}
+          AND sr.status = 'ACTIVE'
+          AND sp.status = 'ACTIVE'
+        ORDER BY sp.id ASC
+    </select>
+
+</mapper>

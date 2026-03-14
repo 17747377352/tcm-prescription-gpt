@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tcm.backend.modules.patient.mapper.PatientProfileMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id"
+            parameterType="com.tcm.backend.modules.patient.entity.PatientProfile">
+        INSERT INTO patient_profile
+        (name, gender, age, phone, constitution_type, pregnancy_status, allergy_history,
+         current_medications, remark, status)
+        VALUES
+        (#{name}, #{gender}, #{age}, #{phone}, #{constitutionType}, #{pregnancyStatus}, #{allergyHistory},
+         #{currentMedications}, #{remark}, #{status})
+    </insert>
+
+    <update id="updateById" parameterType="com.tcm.backend.modules.patient.entity.PatientProfile">
+        UPDATE patient_profile
+        SET name                = #{name},
+            gender              = #{gender},
+            age                 = #{age},
+            phone               = #{phone},
+            constitution_type   = #{constitutionType},
+            pregnancy_status    = #{pregnancyStatus},
+            allergy_history     = #{allergyHistory},
+            current_medications = #{currentMedications},
+            remark              = #{remark},
+            status              = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectList" parameterType="com.tcm.backend.modules.patient.dto.PatientQueryRequest"
+            resultType="com.tcm.backend.modules.patient.entity.PatientProfile">
+        SELECT id,
+               name,
+               gender,
+               age,
+               phone,
+               constitution_type,
+               pregnancy_status,
+               allergy_history,
+               current_medications,
+               remark,
+               status,
+               created_at,
+               updated_at
+        FROM patient_profile
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById" resultType="com.tcm.backend.modules.patient.entity.PatientProfile">
+        SELECT id,
+               name,
+               gender,
+               age,
+               phone,
+               constitution_type,
+               pregnancy_status,
+               allergy_history,
+               current_medications,
+               remark,
+               status,
+               created_at,
+               updated_at
+        FROM patient_profile
+        WHERE id = #{id}
+    </select>
+
+    <select id="countById" resultType="int">
+        SELECT COUNT(1)
+        FROM patient_profile
+        WHERE id = #{id}
+    </select>
+
+</mapper>

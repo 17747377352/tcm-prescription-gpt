@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tcm.backend.modules.prescription.mapper.PrescriptionMapper">
+
+    <insert id="insertPrescription" useGeneratedKeys="true" keyProperty="id"
+            parameterType="com.tcm.backend.modules.prescription.entity.Prescription">
+        INSERT INTO prescription
+        (prescription_no, source_type, patient_id, consultation_record_id, syndrome,
+         treatment_principle, status, total_herb_count, total_dose_g, risk_level,
+         audit_summary, decoction_method, medication_advice, created_by)
+        VALUES
+        (#{prescriptionNo}, #{sourceType}, #{patientId}, #{consultationRecordId}, #{syndrome},
+         #{treatmentPrinciple}, #{status}, #{totalHerbCount}, #{totalDoseG}, #{riskLevel},
+         #{auditSummary}, #{decoctionMethod}, #{medicationAdvice}, #{createdBy})
+    </insert>
+
+    <insert id="batchInsertItems">
+        INSERT INTO prescription_item
+        (prescription_id, herb_id, herb_name_snapshot, dosage_g, role_type, decoction_sequence, notes)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.prescriptionId}, #{item.herbId}, #{item.herbNameSnapshot}, #{item.dosageG},
+             #{item.roleType}, #{item.decoctionSequence}, #{item.notes})
+        </foreach>
+    </insert>
+
+    <select id="selectById" resultType="com.tcm.backend.modules.prescription.entity.Prescription">
+        SELECT id,
+               prescription_no,
+               source_type,
+               patient_id,
+               consultation_record_id,
+               syndrome,
+               treatment_principle,
+               status,
+               total_herb_count,
+               total_dose_g,
+               risk_level,
+               audit_summary,
+               decoction_method,
+               medication_advice,
+               created_by,
+               created_at,
+               updated_at
+        FROM prescription
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectLatestByConsultationAndSourceType"
+            parameterType="com.tcm.backend.modules.prescription.entity.Prescription"
+            resultType="com.tcm.backend.modules.prescription.entity.Prescription">
+        SELECT id,
+               prescription_no,
+               source_type,
+               patient_id,
+               consultation_record_id,
+               syndrome,
+               treatment_principle,
+               status,
+               total_herb_count,
+               total_dose_g,
+               risk_level,
+               audit_summary,
+               decoction_method,
+               medication_advice,
+               created_by,
+               created_at,
+               updated_at
+        FROM prescription
+        WHERE consultation_record_id = #{consultationRecordId}
+          AND source_type = #{sourceType}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectList" parameterType="com.tcm.backend.modules.prescription.dto.PrescriptionQueryRequest"
+            resultType="com.tcm.backend.modules.prescription.vo.PrescriptionListVO">
+        SELECT p.id,
+               p.prescription_no,
+               p.source_type,
+               p.patient_id,
+               p.consultation_record_id,
+               p.syndrome,
+               p.treatment_principle,
+               p.status,
+               p.total_herb_count,
+               p.total_dose_g,
+               p.risk_level,
+               p.audit_summary,
+               p.decoction_method,
+               p.medication_advice,
+               p.created_by,
+               p.created_at,
+               p.updated_at,
+               pp.name AS patient_name,
+               cr.chief_complaint
+        FROM prescription p
+                 LEFT JOIN patient_profile pp ON p.patient_id = pp.id
+                 LEFT JOIN consultation_record cr ON p.consultation_record_id = cr.id
+        <where>
+            <if test="patientId != null">
+                AND p.patient_id = #{patientId}
+            </if>
+            <if test="sourceType != null and sourceType != ''">
+                AND p.source_type = #{sourceType}
+            </if>
+            <if test="status != null and status != ''">
+                AND p.status = #{status}
+            </if>
+        </where>
+        ORDER BY p.id DESC
+    </select>
+
+    <select id="selectByPatientId" resultType="com.tcm.backend.modules.prescription.entity.Prescription">
+        SELECT id,
+               prescription_no,
+               source_type,
+               patient_id,
+               consultation_record_id,
+               syndrome,
+               treatment_principle,
+               status,
+               total_herb_count,
+               total_dose_g,
+               risk_level,
+               audit_summary,
+               decoction_method,
+               medication_advice,
+               created_by,
+               created_at,
+               updated_at
+        FROM prescription
+        WHERE patient_id = #{patientId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectDetailById" resultType="com.tcm.backend.modules.prescription.vo.PrescriptionDetailVO">
+        SELECT p.id,
+               p.prescription_no,
+               p.source_type,
+               p.patient_id,
+               p.consultation_record_id,
+               p.syndrome,
+               p.treatment_principle,
+               p.status,
+               p.total_herb_count,
+               p.total_dose_g,
+               p.risk_level,
+               p.audit_summary,
+               p.decoction_method,
+               p.medication_advice,
+               p.created_by,
+               p.created_at,
+               p.updated_at,
+               pp.name AS patient_name,
+               cr.chief_complaint
+        FROM prescription p
+                 LEFT JOIN patient_profile pp ON p.patient_id = pp.id
+                 LEFT JOIN consultation_record cr ON p.consultation_record_id = cr.id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="selectItemsByPrescriptionId" resultType="com.tcm.backend.modules.prescription.entity.PrescriptionItem">
+        SELECT id,
+               prescription_id,
+               herb_id,
+               herb_name_snapshot,
+               dosage_g,
+               role_type,
+               decoction_sequence,
+               notes,
+               created_at,
+               updated_at
+        FROM prescription_item
+        WHERE prescription_id = #{prescriptionId}
+        ORDER BY decoction_sequence ASC, id ASC
+    </select>
+
+    <insert id="insertReview" useGeneratedKeys="true" keyProperty="id"
+            parameterType="com.tcm.backend.modules.prescription.entity.PrescriptionReview">
+        INSERT INTO prescription_review
+        (prescription_id, review_type, safety_score, rationality_score, effectiveness_score,
+         personalization_score, conclusion, risk_alerts, evidence_refs, reviewer_id)
+        VALUES
+        (#{prescriptionId}, #{reviewType}, #{safetyScore}, #{rationalityScore}, #{effectivenessScore},
+         #{personalizationScore}, #{conclusion}, #{riskAlerts}, #{evidenceRefs}, #{reviewerId})
+    </insert>
+
+    <update id="updateStatusAndSummary" parameterType="com.tcm.backend.modules.prescription.entity.Prescription">
+        UPDATE prescription
+        SET status        = #{status},
+            audit_summary = #{auditSummary}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateDraftById" parameterType="com.tcm.backend.modules.prescription.entity.Prescription">
+        UPDATE prescription
+        SET syndrome            = #{syndrome},
+            treatment_principle = #{treatmentPrinciple},
+            total_herb_count    = #{totalHerbCount},
+            total_dose_g        = #{totalDoseG},
+            risk_level          = #{riskLevel},
+            audit_summary       = #{auditSummary},
+            decoction_method    = #{decoctionMethod},
+            medication_advice   = #{medicationAdvice}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteItemsByPrescriptionId">
+        DELETE FROM prescription_item
+        WHERE prescription_id = #{prescriptionId}
+    </delete>
+
+    <select id="selectReviewsByPrescriptionId"
+            resultType="com.tcm.backend.modules.prescription.entity.PrescriptionReview">
+        SELECT id,
+               prescription_id,
+               review_type,
+               safety_score,
+               rationality_score,
+               effectiveness_score,
+               personalization_score,
+               conclusion,
+               risk_alerts,
+               evidence_refs,
+               reviewer_id,
+               created_at,
+               updated_at
+        FROM prescription_review
+        WHERE prescription_id = #{prescriptionId}
+        ORDER BY id DESC
+    </select>
+
+</mapper>

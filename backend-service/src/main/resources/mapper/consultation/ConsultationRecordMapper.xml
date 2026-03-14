@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tcm.backend.modules.consultation.mapper.ConsultationRecordMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id"
+            parameterType="com.tcm.backend.modules.consultation.entity.ConsultationRecord">
+        INSERT INTO consultation_record
+        (patient_id, chief_complaint, symptom_tags, tongue_image_url, pulse_type, result_token,
+         ai_syndrome, ai_treatment_principle, ai_confidence, emergency_flag, status)
+        VALUES
+        (#{patientId}, #{chiefComplaint}, #{symptomTags}, #{tongueImageUrl}, #{pulseType}, #{resultToken},
+         #{aiSyndrome}, #{aiTreatmentPrinciple}, #{aiConfidence}, #{emergencyFlag}, #{status})
+    </insert>
+
+    <update id="updateById" parameterType="com.tcm.backend.modules.consultation.entity.ConsultationRecord">
+        UPDATE consultation_record
+        SET patient_id             = #{patientId},
+            chief_complaint        = #{chiefComplaint},
+            symptom_tags           = #{symptomTags},
+            tongue_image_url       = #{tongueImageUrl},
+            pulse_type             = #{pulseType},
+            ai_syndrome            = #{aiSyndrome},
+            ai_treatment_principle = #{aiTreatmentPrinciple},
+            ai_confidence          = #{aiConfidence},
+            emergency_flag         = #{emergencyFlag},
+            status                 = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateAiAnalysisById" parameterType="com.tcm.backend.modules.consultation.entity.ConsultationRecord">
+        UPDATE consultation_record
+        SET ai_syndrome            = #{aiSyndrome},
+            ai_treatment_principle = #{aiTreatmentPrinciple},
+            ai_confidence          = #{aiConfidence},
+            status                 = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateResultTokenById" parameterType="com.tcm.backend.modules.consultation.entity.ConsultationRecord">
+        UPDATE consultation_record
+        SET result_token = #{resultToken}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectList" parameterType="com.tcm.backend.modules.consultation.dto.ConsultationQueryRequest"
+            resultType="com.tcm.backend.modules.consultation.vo.ConsultationListVO">
+        SELECT cr.id,
+               cr.patient_id,
+               cr.chief_complaint,
+               cr.symptom_tags,
+               cr.tongue_image_url,
+               cr.pulse_type,
+               cr.result_token,
+               cr.ai_syndrome,
+               cr.ai_treatment_principle,
+               cr.ai_confidence,
+               cr.emergency_flag,
+               cr.status,
+               cr.created_at,
+               cr.updated_at,
+               pp.name AS patient_name
+        FROM consultation_record cr
+                 LEFT JOIN patient_profile pp ON cr.patient_id = pp.id
+        <where>
+            <if test="patientId != null">
+                AND cr.patient_id = #{patientId}
+            </if>
+            <if test="emergencyFlag != null">
+                AND cr.emergency_flag = #{emergencyFlag}
+            </if>
+            <if test="status != null and status != ''">
+                AND cr.status = #{status}
+            </if>
+        </where>
+        ORDER BY cr.id DESC
+    </select>
+
+    <select id="selectDetailById" resultType="com.tcm.backend.modules.consultation.vo.ConsultationDetailVO">
+        SELECT cr.id,
+               cr.patient_id,
+               cr.chief_complaint,
+               cr.symptom_tags,
+               cr.tongue_image_url,
+               cr.pulse_type,
+               cr.result_token,
+               cr.ai_syndrome,
+               cr.ai_treatment_principle,
+               cr.ai_confidence,
+               cr.emergency_flag,
+               cr.status,
+               cr.created_at,
+               cr.updated_at,
+               pp.name AS patient_name
+        FROM consultation_record cr
+                 LEFT JOIN patient_profile pp ON cr.patient_id = pp.id
+        WHERE cr.id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="selectDetailByResultToken" resultType="com.tcm.backend.modules.consultation.vo.ConsultationDetailVO">
+        SELECT cr.id,
+               cr.patient_id,
+               cr.chief_complaint,
+               cr.symptom_tags,
+               cr.tongue_image_url,
+               cr.pulse_type,
+               cr.result_token,
+               cr.ai_syndrome,
+               cr.ai_treatment_principle,
+               cr.ai_confidence,
+               cr.emergency_flag,
+               cr.status,
+               cr.created_at,
+               cr.updated_at,
+               pp.name AS patient_name
+        FROM consultation_record cr
+                 LEFT JOIN patient_profile pp ON cr.patient_id = pp.id
+        WHERE cr.result_token = #{resultToken}
+        LIMIT 1
+    </select>
+
+    <select id="selectById" resultType="com.tcm.backend.modules.consultation.entity.ConsultationRecord">
+        SELECT id,
+               patient_id,
+               chief_complaint,
+               symptom_tags,
+               tongue_image_url,
+               pulse_type,
+               result_token,
+               ai_syndrome,
+               ai_treatment_principle,
+               ai_confidence,
+               emergency_flag,
+               status,
+               created_at,
+               updated_at
+        FROM consultation_record
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByResultToken" resultType="com.tcm.backend.modules.consultation.entity.ConsultationRecord">
+        SELECT id,
+               patient_id,
+               chief_complaint,
+               symptom_tags,
+               tongue_image_url,
+               pulse_type,
+               result_token,
+               ai_syndrome,
+               ai_treatment_principle,
+               ai_confidence,
+               emergency_flag,
+               status,
+               created_at,
+               updated_at
+        FROM consultation_record
+        WHERE result_token = #{resultToken}
+        LIMIT 1
+    </select>
+
+    <select id="countById" resultType="int">
+        SELECT COUNT(1)
+        FROM consultation_record
+        WHERE id = #{id}
+    </select>
+
+</mapper>

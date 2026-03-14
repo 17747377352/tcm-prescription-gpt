@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.idea/
+.vscode/
+*.iml
+*.log
+target/
+.DS_Store
+Thumbs.db
+backend-service/.mvn/wrapper/maven-wrapper.jar

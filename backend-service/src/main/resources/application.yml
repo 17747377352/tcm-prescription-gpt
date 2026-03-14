@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: backend-service
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/tcm_prescription?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.tcm.backend.modules
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.tcm.backend: info
+
+huoshan:
+  api-key: 8a1298b6-a9fa-4cd5-b915-fee0bfe8ec90
+  base-url: https://ark.cn-beijing.volces.com/api/v3
+  video-model: doubao-seedance-1-5-pro-251215
+  image-model: doubao-seedream-4-5-251128
+  default-n: 1
+  default-size: 1920x1920
+
+ai:
+  kimi:
+    api-key: sk-BI29b3F3D50HfPa72NQgHhPbmtoja26hyebt6xTeNU49Ctzm
+    base-url: https://api.moonshot.cn/v1
+    model: kimi-k2.5
+
+auth:
+  jwt:
+    secret: change-this-jwt-secret-for-production-please-2026
+    issuer: tcm-backend-service
+    expire-minutes: 720
+    header-name: Authorization
+    token-prefix: "Bearer "

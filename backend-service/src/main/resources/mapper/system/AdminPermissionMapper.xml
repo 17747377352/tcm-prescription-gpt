@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tcm.backend.modules.system.mapper.AdminPermissionMapper">
+
+    <select id="selectActivePermissions" resultType="com.tcm.backend.modules.system.entity.AdminPermission">
+        SELECT id,
+               permission_code,
+               permission_name,
+               module_code,
+               status,
+               remark,
+               created_at,
+               updated_at
+        FROM sys_permission
+        WHERE status = 'ACTIVE'
+        ORDER BY id ASC
+    </select>
+
+</mapper>

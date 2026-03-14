@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tcm.backend.modules.consultation.mapper.ConsultationAnalysisResultMapper">
+
+    <insert id="insert" parameterType="com.tcm.backend.modules.consultation.entity.ConsultationAnalysisResult"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO consultation_analysis_result
+        (consultation_id, provider, model_name, syndrome, treatment_principle, recommended_formula_name,
+         formula_summary, herbs_json, decoction_method, medication_advice, cautions_json, confidence,
+         disclaimer, raw_response)
+        VALUES
+        (#{consultationId}, #{provider}, #{modelName}, #{syndrome}, #{treatmentPrinciple}, #{recommendedFormulaName},
+         #{formulaSummary}, #{herbsJson}, #{decoctionMethod}, #{medicationAdvice}, #{cautionsJson}, #{confidence},
+         #{disclaimer}, #{rawResponse})
+    </insert>
+
+    <update id="updateByConsultationId" parameterType="com.tcm.backend.modules.consultation.entity.ConsultationAnalysisResult">
+        UPDATE consultation_analysis_result
+        SET provider                 = #{provider},
+            model_name               = #{modelName},
+            syndrome                 = #{syndrome},
+            treatment_principle      = #{treatmentPrinciple},
+            recommended_formula_name = #{recommendedFormulaName},
+            formula_summary          = #{formulaSummary},
+            herbs_json               = #{herbsJson},
+            decoction_method         = #{decoctionMethod},
+            medication_advice        = #{medicationAdvice},
+            cautions_json            = #{cautionsJson},
+            confidence               = #{confidence},
+            disclaimer               = #{disclaimer},
+            raw_response             = #{rawResponse}
+        WHERE consultation_id = #{consultationId}
+    </update>
+
+    <select id="countByConsultationId" resultType="int">
+        SELECT COUNT(1)
+        FROM consultation_analysis_result
+        WHERE consultation_id = #{consultationId}
+    </select>
+
+    <select id="selectByConsultationId" resultType="com.tcm.backend.modules.consultation.entity.ConsultationAnalysisResult">
+        SELECT id,
+               consultation_id,
+               provider,
+               model_name,
+               syndrome,
+               treatment_principle,
+               recommended_formula_name,
+               formula_summary,
+               herbs_json,
+               decoction_method,
+               medication_advice,
+               cautions_json,
+               confidence,
+               disclaimer,
+               raw_response,
+               created_at,
+               updated_at
+        FROM consultation_analysis_result
+        WHERE consultation_id = #{consultationId}
+        LIMIT 1
+    </select>
+
+</mapper>
