@@ -20,6 +20,8 @@ public interface PrescriptionService {
 
     Prescription findLatestByConsultationAndSourceType(Long consultationId, String sourceType);
 
+    Long addAiReviewDraft(Long prescriptionId, PrescriptionReviewCreateRequest request);
+
     PrescriptionDetailVO getPrescriptionDetail(Long id);
 
     List<PrescriptionListVO> listPrescriptions(PrescriptionQueryRequest request);

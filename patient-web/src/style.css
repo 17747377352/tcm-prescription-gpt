@@ -305,6 +305,33 @@ button {
   color: #466359;
 }
 
+.compose-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.compose-panel {
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(71, 101, 78, 0.1);
+}
+
+.compose-table-wrap {
+  margin-top: 14px;
+}
+
+.compose-form-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.field-grow {
+  flex: 1;
+}
+
 .secondary-text {
   margin-top: 10px;
   color: #6d8576;
@@ -364,7 +391,8 @@ button {
 
 @media (max-width: 980px) {
   .hero-card,
-  .result-grid {
+  .result-grid,
+  .compose-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -393,7 +421,8 @@ button {
   .submit-row,
   .top-bar,
   .result-footer,
-  .section-head {
+  .section-head,
+  .compose-form-row {
     flex-direction: column;
     align-items: stretch;
   }

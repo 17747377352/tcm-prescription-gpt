@@ -92,6 +92,8 @@ public class ConsultationServiceImpl implements ConsultationService {
         if (detailVO == null) {
             throw new BusinessException(404, "问诊记录不存在");
         }
+        // The main consultation row keeps only lightweight fields.
+        // Full AI analysis is attached from a dedicated table on demand.
         attachAnalysis(detailVO);
         return detailVO;
     }
@@ -102,6 +104,7 @@ public class ConsultationServiceImpl implements ConsultationService {
         if (detailVO == null) {
             throw new BusinessException(404, "问诊结果不存在");
         }
+        // Patient-side pages resolve by token instead of exposing internal numeric ids.
         attachAnalysis(detailVO);
         return detailVO;
     }
@@ -170,6 +173,7 @@ public class ConsultationServiceImpl implements ConsultationService {
             record.setDisclaimer(analysis.getDisclaimer());
             record.setRawResponse(objectMapper.writeValueAsString(analysis));
 
+            // Re-analysis overwrites the latest structured snapshot for the same consultation.
             if (consultationAnalysisResultMapper.countByConsultationId(id) > 0) {
                 consultationAnalysisResultMapper.updateByConsultationId(record);
             } else {
@@ -226,6 +230,7 @@ public class ConsultationServiceImpl implements ConsultationService {
         detailVO.setConfidence(record.getConfidence());
         detailVO.setDisclaimer(record.getDisclaimer());
         try {
+            // Herbs and cautions are stored as JSON so the original model output can be reused as-is.
             if (StringUtils.hasText(record.getHerbsJson())) {
                 detailVO.setHerbs(objectMapper.readValue(record.getHerbsJson(), new TypeReference<List<KimiRecommendationHerbVO>>() {
                 }));

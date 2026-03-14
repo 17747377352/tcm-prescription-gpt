@@ -31,6 +31,8 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
         HandlerMethod handlerMethod = (HandlerMethod) handler;
         String token = resolveToken(request);
         AdminAuthContext context = null;
+
+        // Only resolve JWT when a token is present so public APIs can pass through untouched.
         if (StringUtils.hasText(token)) {
             context = adminAuthService.buildContextByToken(token);
             AdminAuthContextHolder.set(context);
@@ -40,12 +42,13 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
         boolean loginRequired = permissionRequired != null
             || findAnnotation(handlerMethod, AdminLoginRequired.class) != null;
 
+        // Permission annotations implicitly require login as well.
         if (loginRequired && context == null) {
-            throw new BusinessException(401, "请先登录管理端");
+            throw new BusinessException(401, "Please log in to the admin console first");
         }
 
         if (permissionRequired != null && !context.getPermissionCodes().contains(permissionRequired.value())) {
-            throw new BusinessException(403, "当前账号无权限访问该接口");
+            throw new BusinessException(403, "The current account does not have permission to access this API");
         }
         return true;
     }

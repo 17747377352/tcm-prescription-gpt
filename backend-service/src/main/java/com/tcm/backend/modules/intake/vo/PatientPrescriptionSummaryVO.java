@@ -9,6 +9,9 @@ public class PatientPrescriptionSummaryVO {
     private Integer totalHerbCount;
     private String riskLevel;
     private String auditSummary;
+    private String latestReviewType;
+    private String latestReviewConclusion;
+    private String latestRiskAlerts;
 
     public Long getPrescriptionId() {
         return prescriptionId;
@@ -64,5 +67,29 @@ public class PatientPrescriptionSummaryVO {
 
     public void setAuditSummary(String auditSummary) {
         this.auditSummary = auditSummary;
+    }
+
+    public String getLatestReviewType() {
+        return latestReviewType;
+    }
+
+    public void setLatestReviewType(String latestReviewType) {
+        this.latestReviewType = latestReviewType;
+    }
+
+    public String getLatestReviewConclusion() {
+        return latestReviewConclusion;
+    }
+
+    public void setLatestReviewConclusion(String latestReviewConclusion) {
+        this.latestReviewConclusion = latestReviewConclusion;
+    }
+
+    public String getLatestRiskAlerts() {
+        return latestRiskAlerts;
+    }
+
+    public void setLatestRiskAlerts(String latestRiskAlerts) {
+        this.latestRiskAlerts = latestRiskAlerts;
     }
 }

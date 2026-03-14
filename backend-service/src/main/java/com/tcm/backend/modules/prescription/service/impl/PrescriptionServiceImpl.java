@@ -119,6 +119,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         query.setConsultationRecordId(consultationId);
         query.setSourceType("AI_RECOMMEND");
         Prescription existing = prescriptionMapper.selectLatestByConsultationAndSourceType(query);
+        // Reuse the existing draft so repeated clicks do not create duplicate AI prescriptions.
         if (existing != null) {
             return buildDraftResult(existing.getId(), existing.getPrescriptionNo(), "已存在处方草稿，已直接返回");
         }
@@ -141,6 +142,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         BigDecimal totalDose = BigDecimal.ZERO;
         int index = 1;
         for (KimiRecommendationHerbVO herbRecommendation : consultation.getAnalysis().getHerbs()) {
+            // Draft generation tolerates missing master data by creating temporary herb rows.
             Long herbId = herbService.resolveHerbIdForDraft(herbRecommendation.getName(), herbRecommendation.getCaution());
             BigDecimal dosage = herbRecommendation.getDosageG() == null ? new BigDecimal("6.0") : herbRecommendation.getDosageG();
             totalDose = totalDose.add(dosage);
@@ -199,6 +201,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         update.setMedicationAdvice(request.getMedicationAdvice());
         prescriptionMapper.updateDraftById(update);
 
+        // Draft editing uses full replacement so ordering and removed herbs stay consistent.
         prescriptionMapper.deleteItemsByPrescriptionId(prescriptionId);
 
         List<PrescriptionItem> items = new ArrayList<PrescriptionItem>();
@@ -222,6 +225,33 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         query.setConsultationRecordId(consultationId);
         query.setSourceType(sourceType);
         return prescriptionMapper.selectLatestByConsultationAndSourceType(query);
+    }
+
+    @Override
+    public Long addAiReviewDraft(Long prescriptionId, PrescriptionReviewCreateRequest request) {
+        Prescription prescription = prescriptionMapper.selectById(prescriptionId);
+        if (prescription == null) {
+            throw new BusinessException(404, "处方不存在");
+        }
+        PrescriptionReview review = new PrescriptionReview();
+        review.setPrescriptionId(prescriptionId);
+        review.setReviewType(request.getReviewType());
+        review.setSafetyScore(request.getSafetyScore());
+        review.setRationalityScore(request.getRationalityScore());
+        review.setEffectivenessScore(request.getEffectivenessScore());
+        review.setPersonalizationScore(request.getPersonalizationScore());
+        review.setConclusion(request.getConclusion());
+        review.setRiskAlerts(request.getRiskAlerts());
+        review.setEvidenceRefs(request.getEvidenceRefs());
+        review.setReviewerId(request.getReviewerId());
+        prescriptionMapper.insertReview(review);
+        // Patient-submitted manual formulas keep DRAFT status until a pharmacist finalizes them.
+        Prescription update = new Prescription();
+        update.setId(prescriptionId);
+        update.setStatus("DRAFT");
+        update.setAuditSummary(request.getConclusion());
+        prescriptionMapper.updateStatusAndSummary(update);
+        return review.getId();
     }
 
     @Override
@@ -300,6 +330,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     }
 
     private String buildRiskLevel(ConsultationDetailVO consultation) {
+        // Escalate immediately for emergency consultations; otherwise derive from AI cautions.
         if (consultation.getEmergencyFlag() != null && consultation.getEmergencyFlag() == 1) {
             return "HIGH";
         }

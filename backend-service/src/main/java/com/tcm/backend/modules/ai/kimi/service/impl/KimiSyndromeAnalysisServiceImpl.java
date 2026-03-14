@@ -38,7 +38,7 @@ public class KimiSyndromeAnalysisServiceImpl implements KimiSyndromeAnalysisServ
     @Override
     public KimiSyndromeAnalysisVO analyze(PatientIntakeSubmitRequest request) {
         if (!StringUtils.hasText(kimiProperties.getApiKey())) {
-            throw new BusinessException(500, "Kimi API Key 未配置");
+            throw new BusinessException(500, "Kimi API key is not configured");
         }
 
         try {
@@ -66,15 +66,16 @@ public class KimiSyndromeAnalysisServiceImpl implements KimiSyndromeAnalysisServ
             JsonNode root = objectMapper.readTree(response.getBody());
             JsonNode contentNode = root.path("choices").path(0).path("message").path("content");
             if (contentNode.isMissingNode() || !contentNode.isTextual()) {
-                throw new BusinessException(500, "Kimi 返回内容为空");
+                throw new BusinessException(500, "Kimi returned an empty message");
             }
 
+            // The model is told to return pure JSON, but fenced wrappers may still appear.
             String jsonText = extractJson(contentNode.asText());
             return objectMapper.readValue(jsonText, KimiSyndromeAnalysisVO.class);
         } catch (BusinessException exception) {
             throw exception;
         } catch (Exception exception) {
-            throw new BusinessException(500, "Kimi 辨证调用失败: " + exception.getMessage());
+            throw new BusinessException(500, "Kimi syndrome analysis failed: " + exception.getMessage());
         }
     }
 
@@ -86,51 +87,52 @@ public class KimiSyndromeAnalysisServiceImpl implements KimiSyndromeAnalysisServ
     }
 
     private String buildSystemPrompt() {
-        return "你是一名严谨的中医辨证辅助助手。"
-            + "请根据患者信息输出结构化 JSON。"
-            + "只输出 JSON，不要输出 Markdown，不要输出额外解释。"
-            + "如果信息不足，也必须给出保守结论，并在 cautions 中说明不确定性。"
-            + "JSON schema: "
-            + "{"
-            + "\"syndrome\":\"证型\","
-            + "\"treatmentPrinciple\":\"治则\","
-            + "\"recommendedFormulaName\":\"推荐方名\","
-            + "\"formulaSummary\":\"推荐方说明\","
-            + "\"herbs\":[{\"name\":\"药材名\",\"dosageG\":0,\"effect\":\"作用\",\"caution\":\"注意事项\"}],"
-            + "\"decoctionMethod\":\"煎服方法\","
-            + "\"medicationAdvice\":\"服药建议\","
-            + "\"cautions\":[\"风险提示1\",\"风险提示2\"],"
-            + "\"confidence\":0,"
-            + "\"disclaimer\":\"免责声明\""
-            + "}";
+        // Keep the response schema narrow so it can be persisted and rendered directly.
+        return String.join(" ",
+            "You are a cautious TCM syndrome analysis assistant.",
+            "Return JSON only.",
+            "Do not output markdown.",
+            "If the information is insufficient, give a conservative answer and explain uncertainty in cautions.",
+            "JSON schema:",
+            "{",
+            "\"syndrome\":\"string\",",
+            "\"treatmentPrinciple\":\"string\",",
+            "\"recommendedFormulaName\":\"string\",",
+            "\"formulaSummary\":\"string\",",
+            "\"herbs\":[{\"name\":\"string\",\"dosageG\":0,\"effect\":\"string\",\"caution\":\"string\"}],",
+            "\"decoctionMethod\":\"string\",",
+            "\"medicationAdvice\":\"string\",",
+            "\"cautions\":[\"string\"],",
+            "\"confidence\":0,",
+            "\"disclaimer\":\"string\"",
+            "}"
+        );
     }
 
     private String buildUserPrompt(PatientIntakeSubmitRequest request) {
         StringBuilder builder = new StringBuilder();
-        builder.append("请根据以下患者资料进行中医辨证分析：\n");
-        builder.append("姓名：").append(request.getPatientName()).append('\n');
-        builder.append("性别：").append(request.getGender()).append('\n');
-        builder.append("年龄：").append(request.getAge()).append('\n');
-        builder.append("体质：").append(emptyToDash(request.getConstitutionType())).append('\n');
-        builder.append("妊娠状态：").append(request.getPregnancyStatus()).append('\n');
-        builder.append("过敏史：").append(emptyToDash(request.getAllergyHistory())).append('\n');
-        builder.append("当前用药：").append(emptyToDash(request.getCurrentMedications())).append('\n');
-        builder.append("主诉：").append(request.getChiefComplaint()).append('\n');
-        builder.append("症状标签：").append(emptyToDash(request.getSymptomTags())).append('\n');
-        builder.append("脉象：").append(emptyToDash(request.getPulseType())).append('\n');
-        builder.append("舌象图片地址：").append(emptyToDash(request.getTongueImageUrl())).append('\n');
-        builder.append("急症标记：").append(request.getEmergencyFlag()).append('\n');
-        builder.append("备注：").append(emptyToDash(request.getRemark())).append('\n');
-        builder.append("要求：");
-        builder.append("优先给出保守、可解释的辨证结论，");
-        builder.append("推荐方剂时尽量使用常见经典方或加减思路，");
-        builder.append("药材剂量用 g 表示，");
-        builder.append("如果存在妊娠、过敏、急症、与当前用药冲突等风险，请明确写入 cautions。");
+        builder.append("Please analyze this patient using TCM syndrome differentiation.\n");
+        builder.append("Name: ").append(request.getPatientName()).append('\n');
+        builder.append("Gender: ").append(request.getGender()).append('\n');
+        builder.append("Age: ").append(request.getAge()).append('\n');
+        builder.append("Constitution: ").append(emptyToDash(request.getConstitutionType())).append('\n');
+        builder.append("Pregnancy status: ").append(request.getPregnancyStatus()).append('\n');
+        builder.append("Allergy history: ").append(emptyToDash(request.getAllergyHistory())).append('\n');
+        builder.append("Current medications: ").append(emptyToDash(request.getCurrentMedications())).append('\n');
+        builder.append("Chief complaint: ").append(request.getChiefComplaint()).append('\n');
+        builder.append("Symptom tags: ").append(emptyToDash(request.getSymptomTags())).append('\n');
+        builder.append("Pulse type: ").append(emptyToDash(request.getPulseType())).append('\n');
+        builder.append("Tongue image url: ").append(emptyToDash(request.getTongueImageUrl())).append('\n');
+        builder.append("Emergency flag: ").append(request.getEmergencyFlag()).append('\n');
+        builder.append("Remark: ").append(emptyToDash(request.getRemark())).append('\n');
+        builder.append("Use conservative reasoning. Prefer common classic formulas or safe modification ideas. ");
+        builder.append("Use gram units for herb dosage. Put risks such as pregnancy, allergy, emergency, ");
+        builder.append("or medication conflicts into cautions.");
         return builder.toString();
     }
 
     private String emptyToDash(String value) {
-        return StringUtils.hasText(value) ? value : "无";
+        return StringUtils.hasText(value) ? value : "N/A";
     }
 
     private String extractJson(String content) {

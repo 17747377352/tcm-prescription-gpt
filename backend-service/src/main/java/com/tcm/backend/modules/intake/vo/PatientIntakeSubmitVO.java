@@ -30,6 +30,7 @@ public class PatientIntakeSubmitVO {
     private java.math.BigDecimal confidence;
     private String disclaimer;
     private PatientPrescriptionSummaryVO prescription;
+    private PatientPrescriptionSummaryVO manualPrescription;
     private LocalDateTime submittedAt;
 
     public Long getPatientId() {
@@ -222,6 +223,14 @@ public class PatientIntakeSubmitVO {
 
     public void setPrescription(PatientPrescriptionSummaryVO prescription) {
         this.prescription = prescription;
+    }
+
+    public PatientPrescriptionSummaryVO getManualPrescription() {
+        return manualPrescription;
+    }
+
+    public void setManualPrescription(PatientPrescriptionSummaryVO manualPrescription) {
+        this.manualPrescription = manualPrescription;
     }
 
     public LocalDateTime getSubmittedAt() {
